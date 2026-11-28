@@ -29,11 +29,12 @@ dot_config/
   opencode/private_cli.json   # → ~/.config/opencode/cli.json (0600, TUI theme, diffs, sidebar, verbosity)
   opencode/mempalace/index.ts # → ~/.config/opencode/mempalace/ (automatic MemPalace recall plugin)
   opencode/models-discovery/index.ts # → ~/.config/opencode/models-discovery/ (discovers compatible providers)
-  mempalace/mempalace-recall.ts # → ~/.config/mempalace/ (shared coding-wing recall hook for Claude Code and agy)
 dot_bashrc_custom.tmpl        # → ~/.bashrc_custom (sourced from ~/.bashrc, per-host template)
 dot_tmux.conf                 # → ~/.tmux.conf (Linux; tmux installed via brew bootstrap)
 dot_claude/                   # → ~/.claude/ (shared guidance, MemPalace and Zero G key helper)
-dot_agents/                   # → ~/.agents (skills)
+dot_agents/                   # → ~/.agents/ (shared skills and cross-agent scripts)
+  skills/                     #   skills shared across coding agents
+  mempalace/mempalace-recall.ts # → ~/.agents/mempalace/ (shared coding-wing recall hook for Claude Code and agy)
 dot_gemini/AGENTS.md.tmpl     # → ~/.gemini/AGENTS.md (shared agent reply guidance)
 dot_gemini/antigravity-cli/   # → ~/.gemini/antigravity-cli/
   modify_private_settings.json #   → ~/.gemini/antigravity-cli/settings.json (0600; ensures mcp(mempalace/*) allow rule, preserves local settings)
@@ -42,7 +43,7 @@ dot_gemini/config/            # → ~/.gemini/config/ (Antigravity shared config
   mcp_config.json.tmpl        #   → ~/.gemini/config/mcp_config.json (invokes Bun directly on the rendered bridge path)
   hooks.json.tmpl             #   → ~/.gemini/config/hooks.json (renders MemPalace recall path; gates Linux-only Zero G observation hook)
   mempalace-bridge.ts         #   Bun MCP bridge reading the token from env or ~/.config/ai-agents/secrets.env
-                              #   recall hook lives in ~/.config/mempalace/, shared with Claude Code
+                              #   recall hook lives in ~/.agents/mempalace/, shared with Claude Code
 dot_local/share/              # → ~/.local/share/ (bazzite-only Steam proxy & WinBox launchers + icon)
 scripts/executable_l4d2-download.py # → ~/scripts/l4d2-download.py (bazzite-only; Steam Workshop maps into local L4D2 addons)
 scripts/executable_ssd-health.py # → ~/scripts/ssd-health.py (bazzite-only; SMART health report, run by `just ssd-health`)
@@ -65,8 +66,9 @@ run_onchange_40-kde.sh.tmpl   # flatpak overrides for BreezeDark
 run_onchange_50-udev.sh.tmpl  # 99-disable-ncq-s4510.rules → /etc/udev (sudo)
 run_onchange_60-modprobe.sh.tmpl # hid_apple.conf → /etc/modprobe.d (sudo)
 run_onchange_70-journald.sh.tmpl # 50-retention.conf (7-day journal) → /etc/systemd/journald.conf.d (sudo)
+run_onchange_80-claude-mempalace.sh.tmpl # registers MemPalace user-scoped MCP server in Claude Code
 .chezmoitemplates/agent-guidance.md # shared source for omp, OpenCode, agy and Claude Code guidance
 
 # Repo-only (ignored via .chezmoiignore, never applied)
-README.md  AGENTS.md  LICENSE  .gitignore  docs/  scripts/zero-g-discovery.test.ts  sync-zed-vscode-theme.py
+README.md  AGENTS.md  LICENSE  .gitignore  .prettierignore  docs/  scripts/zero-g-discovery.test.ts  sync-zed-vscode-theme.py
 ```
