@@ -11,7 +11,7 @@
     "opencode": {
       "show_free_models": true,
       "show_zen_models": false
-    },
+    }
   },
   "agent_servers": {
     "claude-acp": {
@@ -38,42 +38,42 @@
   "buffer_font_weight": 300.0,
   "cli_default_open_behavior": "new_window",
   "indent_guides": {
-    "coloring": "indent_aware",
+    "coloring": "indent_aware"
   },
   "buffer_line_height": "standard",
   "base_keymap": "VSCode",
   "icon_theme": {
     "mode": "dark",
     "light": "Zed (Default)",
-    "dark": "Zed (Default)",
+    "dark": "Zed (Default)"
   },
   "project_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "outline_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "collaboration_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "git_panel": {
     "tree_view": true,
-    "dock": "left",
+    "dock": "left"
   },
   "autosave": "on_focus_change",
   "terminal": {
     "font_weight": 300.0,
     "shell": {
-      "program": "bash",
+      "program": "bash"
     },
     "env": {
       "EDITOR": "zed --wait",
-      "VISUAL": "zed --wait",
-    },
+      "VISUAL": "zed --wait"
+    }
   },
   "edit_predictions": {
     "allow_data_collection": "yes",
-    "provider": "copilot",
+    "provider": "copilot"
   },
   "agent": {
     "expand_terminal_card": false,
@@ -92,13 +92,13 @@
         },
         "mcp:browser:browser_navigate": {
           "default": "allow"
-        },
+        }
       }
     },
     "inline_assistant_model": {
       "provider": "deepseek",
       "model": "deepseek-v4-flash",
-      "enable_thinking": false,
+      "enable_thinking": false
     },
     "dock": "right",
     "thinking_display": "always_collapsed",
@@ -213,19 +213,19 @@
       "effort": "max",
       "provider": "opencode",
       "model": "go/deepseek-v4-flash",
-      "enable_thinking": true,
-    },
+      "enable_thinking": true
+    }
   },
   "buffer_font_family": "Iosevka Nerd Font",
   "theme": {
     "mode": "dark",
     "light": "Ayu Light",
-    "dark": "VSCode Dark 2026",
+    "dark": "VSCode Dark 2026"
   },
   "diagnostics": {
     "inline": {
-      "enabled": true,
-    },
+      "enabled": true
+    }
   },
   "show_whitespaces": "all",
   "wrap_guides": [80, 120],

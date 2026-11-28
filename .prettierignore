@@ -1,0 +1,2 @@
+# Chezmoi modify templates use Go template syntax inside .json/.yml files.
+**/modify_*

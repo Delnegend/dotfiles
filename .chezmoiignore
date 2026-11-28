@@ -11,6 +11,7 @@ README.md
 AGENTS.md
 LICENSE
 .gitignore
+.prettierignore
 sync-zed-vscode-theme.py
 docs/**
 scripts/zero-g-discovery.test.ts
