@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": {{ printf "bun \"%s\"" (joinPath .chezmoi.homeDir ".config/mempalace/mempalace-recall.ts") | toJson }},
+        "command": {{ printf "bun \"%s\"" (joinPath .chezmoi.homeDir ".agents/mempalace/mempalace-recall.ts") | toJson }},
         "timeout": 5
       }
     ]
