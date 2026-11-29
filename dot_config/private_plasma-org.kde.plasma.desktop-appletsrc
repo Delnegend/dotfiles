@@ -104,11 +104,11 @@ plugin=org.kde.plasma.dwellclicker
 
 [Containments][32][Applets][33][Applets][41]
 immutability=1
-plugin=org.kde.plasma.keyboardlayout
+plugin=org.kde.plasma.keyboardindicator
 
 [Containments][32][Applets][33][Applets][42]
 immutability=1
-plugin=org.kde.plasma.manage-inputmethod
+plugin=org.kde.plasma.keyboardlayout
 
 [Containments][32][Applets][33][Applets][43]
 immutability=1
