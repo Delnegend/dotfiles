@@ -14,7 +14,6 @@ LICENSE
 .prettierignore
 sync-zed-vscode-theme.py
 docs/**
-scripts/zero-g-discovery.test.ts
 package.json
 bun.lock
 tsconfig.json

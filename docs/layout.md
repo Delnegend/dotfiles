@@ -27,8 +27,7 @@ dot_config/
   opencode/opencode.json.tmpl # → ~/.config/opencode/opencode.json (providers, MCP servers + MemPalace)
   opencode/AGENTS.md.tmpl     # → ~/.config/opencode/AGENTS.md (shared agent reply guidance)
   opencode/private_cli.json   # → ~/.config/opencode/cli.json (0600, TUI theme, diffs, sidebar, verbosity)
-  opencode/mempalace/index.ts # → ~/.config/opencode/mempalace/ (automatic MemPalace recall plugin)
-  opencode/models-discovery/index.ts # → ~/.config/opencode/models-discovery/ (discovers compatible providers)
+                              # OpenCode plugins are installed from their GitHub repositories
 dot_bashrc_custom.tmpl        # → ~/.bashrc_custom (sourced from ~/.bashrc, per-host template)
 dot_tmux.conf                 # → ~/.tmux.conf (Linux; tmux installed via brew bootstrap)
 dot_claude/                   # → ~/.claude/ (shared guidance, MemPalace and Zero G key helper)
@@ -70,5 +69,5 @@ run_onchange_80-claude-mempalace.sh.tmpl # registers MemPalace user-scoped MCP s
 .chezmoitemplates/agent-guidance.md # shared source for omp, OpenCode, agy and Claude Code guidance
 
 # Repo-only (ignored via .chezmoiignore, never applied)
-README.md  AGENTS.md  LICENSE  .gitignore  .prettierignore  docs/  scripts/zero-g-discovery.test.ts  sync-zed-vscode-theme.py
+README.md  AGENTS.md  LICENSE  .gitignore  .prettierignore  docs/  sync-zed-vscode-theme.py
 ```
