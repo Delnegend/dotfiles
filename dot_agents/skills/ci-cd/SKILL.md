@@ -1,11 +1,11 @@
 ---
 name: ci-cd
-description: Sets up or maintains the fleet CI/CD, security scan, and release pipeline for a GitHub or Forgejo repository: native package-manager upgrades with 14-day supply-chain quarantine, a single-gate 'just check' CI, instant auto-rebase, and weekly consolidated releases for maintenance-mode projects. Always determines the project's host before applying anything.
+description: Sets up or maintains the fleet CI/CD, security scan, and release pipeline for a GitHub or Forgejo repository: native package-manager upgrades with 7-day supply-chain quarantine, a single-gate 'just check' CI, instant auto-rebase, and weekly consolidated releases for maintenance-mode projects. Always determines the project's host before applying anything.
 ---
 
 # CI/CD & Release Pipeline
 
-Pipeline: **native upgrade (daily + 14d cooldown) → CI gate → auto-rebase → `release` (gate all of CI → version set → commit + tag → push → ship, one run)**.
+Pipeline: **native upgrade (daily + 7d cooldown) → CI gate → auto-rebase → `release` (gate all of CI → version set → commit + tag → push → ship, one run)**.
 
 Host model:
 
@@ -35,7 +35,7 @@ development.
 ```mermaid
 flowchart TD
     Z[1. Locate host] --> Y[2. Project mode]
-    Y --> A[Native upgrade<br/>daily 02:00 UTC<br/>14d cooldown from the tool]
+    Y --> A[Native upgrade<br/>daily 02:00 UTC<br/>7d cooldown from the tool]
     A -->|patch/minor| B[PR labelled dependencies]
     A -->|major| C[Stays open<br/>human review]
     B --> D[CI gate]
@@ -59,7 +59,7 @@ Read the file for the task at hand; do not read all four.
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
 | `references/decisions.md`  | The customization checklist: host, release model, artifacts, runner budget                          |
 | `references/hosts.md`      | Writing any workflow: GitHub vs Forgejo differences, the twin-repository pattern, branch protection |
-| `references/ecosystems.md` | Setting the 14-day cooldown, or choosing whether an ecosystem qualifies at all                      |
+| `references/ecosystems.md` | Setting the 7-day cooldown, or choosing whether an ecosystem qualifies at all                      |
 | `references/workflows.md`  | The four YAML templates: deps, CI, auto-merge, release                                              |
 
 ## Hard rules
@@ -92,13 +92,13 @@ These are not negotiable. Rationale is in `references/decisions.md`.
    (`common-configs`), plus three mandatory checks (`emdash`, `facade` via
    `common-facade`, and `docs-references`). Do not write `docker run` scan jobs
    per project: they drift, and a shared gate keeps the fleet in agreement.
-5. **14-day cooldown, enforced by the package manager itself.** Never re-implement
+5. **7-day cooldown, enforced by the package manager itself.** Never re-implement
    the age filter as a shell script; the tool's own gate also covers transitive
    dependencies. If an ecosystem has no native gate, that project does not get
    autonomous bumps.
-6. **Dependabot for GitHub Actions only (with 14-day cooldown).** On
+6. **Dependabot for GitHub Actions only (with 7-day cooldown).** On
    GitHub-hosted repos, Dependabot is used exclusively for
-   `package-ecosystem: "github-actions"` with `cooldown: { default-days: 14 }`
+   `package-ecosystem: "github-actions"` with `cooldown: { default-days: 7 }`
    to keep third-party workflow actions up to date, and nothing else. Code
    dependencies are upgraded through native package managers (`bun update`,
    `cargo update`, `ncu`).
@@ -166,5 +166,5 @@ A repo qualifies only if all of these hold:
 2. Branch protection: safety rails only: no force-push, no deletion, linear history, and no required status checks (the release gates on all of CI itself).
 3. Shared `scan.yml` policy compliance:
    - **Rust repos** (`common-configs`): tracked root `clippy.toml` and `.cargo/config.toml`, strict `Cargo.toml` clippy lints, and standard `[profile.release]` (see `references/ecosystems.md`).
-   - **Bun repos** (`common-configs`): tracked `bunfig.toml` beside every `bun.lock`/`bun.lockb` with `[install] minimumReleaseAge >= 1209600`.
+   - **Bun repos** (`common-configs`): tracked `bunfig.toml` beside every `bun.lock`/`bun.lockb` with `[install] minimumReleaseAge >= 604800` (7 days).
    - **All repos**: `README.yml` validated by `common-facade`, every `docs/**/*.md` file linked in `README.md`, and zero em dashes in tracked files.

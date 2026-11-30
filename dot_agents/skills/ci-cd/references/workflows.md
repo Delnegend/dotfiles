@@ -5,8 +5,8 @@ follow the host (see `hosts.md`); the substance does not change.
 
 ## A. Dependency upgrade job (`deps.yml`)
 
-Runs daily via the shared `reusable-deps-update.yml` workflow behind the 14-day
-publish quarantine. Changes are pushed to `deps/automatic`, verified by
+Runs daily via the shared `reusable-deps-update.yml` workflow behind the 7-day
+publish quarantine (without downgrading locked Cargo crates). Changes are pushed to `deps/automatic`, verified by
 dispatching `ci.yml` via `workflow_dispatch` (which bypasses GitHub's permanent
 approval gate on `GITHUB_TOKEN`-created pull requests), and fast-forwarded onto
 `main` once CI passes. A PR is opened only when CI fails. Toolchains are opt-in
@@ -66,7 +66,7 @@ jobs:
           git checkout -B deps/automatic
           git add -u
           git commit -m "chore(deps): upgrade dependencies" \
-            -m "Automated daily upgrade. Versions published less than 14 days ago were filtered out by the package manager."
+            -m "Automated daily upgrade. Versions published within the cooldown period were filtered out by the package manager."
           git push origin HEAD:refs/for/main \
             -o topic="deps/automatic" \
             -o force-push=true
@@ -95,9 +95,9 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "chore(deps)"
-    # Supply chain security: quarantine newly published versions for 14 days
+    # Supply chain security: quarantine newly published versions for 7 days
     cooldown:
-      default-days: 14
+      default-days: 7
 ```
 
 Because it uses the `dependencies` label and `chore(deps):` commit prefix,
@@ -156,7 +156,7 @@ commands:
   OSV with a notice.
 - **Configuration policy** (`config-policy` via `common-configs`): enforces shared
   Rust (`clippy.toml`, `.cargo/config.toml`, `Cargo.toml` lints and release profile)
-  and Bun (`bunfig.toml` 14-day cooldown beside every lockfile) settings.
+  and Bun (`bunfig.toml` 7-day cooldown beside every lockfile) settings.
 - **Mandatory repo checks** (`emdash`, `facade` via `common-facade`,
   `docs-references`): fail CI on any em dash in tracked files, any drift between
   `README.yml` and generated `README.md`/`LICENSE*`, or any `docs/**/*.md` file

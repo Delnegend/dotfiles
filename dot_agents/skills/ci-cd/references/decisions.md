@@ -47,8 +47,8 @@ agreed choices and any deviations in the PR description or conversation.
    the runtimes/services the check needs.
 7. **Dependencies**: daily at 02:00 for code dependencies (via native package
    managers with native cooldown). On GitHub-hosted repos, Dependabot runs
-   weekly for `package-ecosystem: "github-actions"` only, with a 14-day
-   `cooldown: { default-days: 14 }`.
+   weekly for `package-ecosystem: "github-actions"` only, with a 7-day
+   `cooldown: { default-days: 7 }`.
 8. **Security & config**: rebase-only, linear history, no required status
    checks (the release gates on all of CI via `workflow_call`). Prefer the
    built-in token for same-repo automation; a fine-grained PAT or GitHub App

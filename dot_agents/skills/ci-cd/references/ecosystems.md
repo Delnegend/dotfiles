@@ -1,4 +1,4 @@
-# Ecosystems: the 14-day cooldown
+# Ecosystems: the 7-day cooldown
 
 The quarantine window is enforced by the **package manager's own config**, not
 by a bot. That matters: only the resolver sees transitive versions, so a
@@ -7,26 +7,26 @@ uncovered.
 
 ## At a glance
 
-| Ecosystem        | Upgrade command                     | Where the cooldown lives                                               |
-| ---------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| **Bun**          | `bun update`                        | `bunfig.toml` → `[install] minimumReleaseAge = 1209600` (seconds)      |
-| **Cargo** ≥1.100 | `cargo update`                      | `.cargo/config.toml` → `[registry] global-min-publish-age = "14 days"` |
-| **npm**          | `npx npm-check-updates -u -t minor` | no config file; pass `--cooldown 14d` on the command line              |
-| **pnpm**         | `pnpm update`                       | `pnpm-workspace.yaml` → `minimumReleaseAge: 20160` (**minutes**)       |
-| **Go**           | `go get -u ./...`                   | **no native gate**: skip autonomous bumps                              |
-| **uv / pip**     | `uv lock --upgrade`                 | **no native gate**: skip autonomous bumps                              |
+| Ecosystem        | Upgrade command                     | Where the cooldown lives                                              |
+| ---------------- | ----------------------------------- | --------------------------------------------------------------------- |
+| **Bun**          | `bun update`                        | `bunfig.toml` → `[install] minimumReleaseAge = 604800` (seconds)      |
+| **Cargo** ≥1.100 | `cargo update`                      | `.cargo/config.toml` → `[registry] global-min-publish-age = "7 days"` |
+| **npm**          | `npx npm-check-updates -u -t minor` | no config file; pass `--cooldown 7d` on the command line              |
+| **pnpm**         | `pnpm update`                       | `pnpm-workspace.yaml` → `minimumReleaseAge: 10080` (**minutes**)      |
+| **Go**           | `go get -u ./...`                   | **no native gate**: skip autonomous bumps                             |
+| **uv / pip**     | `uv lock --upgrade`                 | **no native gate**: skip autonomous bumps                             |
 
 ## The units trap
 
 Getting the unit wrong **silently disables the cooldown**; no error, just an
 unquarantined supply chain.
 
-| Tool              | Unit                 | 14 days     |
-| ----------------- | -------------------- | ----------- |
-| Bun               | seconds              | `1209600`   |
-| pnpm              | minutes              | `20160`     |
-| Cargo             | duration string      | `"14 days"` |
-| npm-check-updates | unit-suffixed string | `14d`       |
+| Tool              | Unit                 | 7 days     |
+| ----------------- | -------------------- | ---------- |
+| Bun               | seconds              | `604800`   |
+| pnpm              | minutes              | `10080`    |
+| Cargo             | duration string      | `"7 days"` |
+| npm-check-updates | unit-suffixed string | `7d`       |
 
 Verify the resolved value after writing it.
 
@@ -34,8 +34,8 @@ Verify the resolved value after writing it.
 
 ```toml
 [install]
-# Supply chain security: quarantine any package version for 14 days (1209600s)
-minimumReleaseAge = 1209600
+# Supply chain security: quarantine any package version for 7 days (604800s)
+minimumReleaseAge = 604800
 # Optional: trusted packages exempt from the age gate
 minimumReleaseAgeExcludes = ["@types/node", "typescript"]
 ```
@@ -57,9 +57,9 @@ Supported in stable **Cargo >= 1.100** (no `-Z`, no nightly toolchain). Two keys
 
 ```toml
 [registry]
-# Supply chain security: quarantine any crate version for 14 days.
+# Supply chain security: quarantine any crate version for 7 days.
 # Stable since Cargo 1.100. Requires a registry that publishes `pubtime`.
-global-min-publish-age = "14 days"
+global-min-publish-age = "7 days"
 
 [resolver]
 # "deny" (the default) skips too-new versions unless already in Cargo.lock.
@@ -70,8 +70,13 @@ incompatible-publish-age = "deny"
 Force a critical security fix through on demand, without editing the config:
 
 ```bash
-CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate>
+CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate> --precise <version>
 ```
+
+`Delnegend/actions/cargo-cooldown` (with `update: "true"`, used by
+`reusable-deps-update.yml`) restores any already-locked registry crate whose
+version `cargo update` rolls backward, so manually fast-tracked security fixes
+stay locked while the cooldown elapses.
 
 **`cargo update`, not `cargo upgrade`.** The cooldown lives in the resolver, so
 it governs `cargo update`. `cargo upgrade` (cargo-edit) rewrites `Cargo.toml`
@@ -86,7 +91,7 @@ cooldown is _not_ applying; a runner below 1.100 upgrades unprotected.
 No config file, so the threshold and target are CLI flags:
 
 ```bash
-npx npm-check-updates -u -t minor --cooldown 14d
+npx npm-check-updates -u -t minor --cooldown 7d
 ```
 
 `-t minor` restricts updates to patch and minor versions, keeping breaking
@@ -97,7 +102,7 @@ it upgrades to the highest minor/patch version that has passed quarantine.
 
 ```yaml
 # pnpm-workspace.yaml
-minimumReleaseAge: 20160 # minutes: 14 days
+minimumReleaseAge: 10080 # minutes: 7 days
 ```
 
 ## Ecosystems with no native gate
@@ -122,7 +127,7 @@ so and let the owner choose.
     `allow-expect-in-tests`, `allow-panic-in-tests`, and
     `allow-indexing-slicing-in-tests` to `true`.
   - Root `.cargo/config.toml` (tracked) must set
-    `registry.global-min-publish-age = "14 days"` and
+    `registry.global-min-publish-age` to at least `"7 days"` and
     `resolver.incompatible-publish-age = "deny"`.
   - Every crate (directly or via `[lints] workspace = true`) must set Clippy
     groups `pedantic` and `nursery` to `deny` with `priority <= -1`, and set
@@ -135,7 +140,7 @@ so and let the owner choose.
     `"symbols"`, and `opt-level = 3` (or omitted).
 - **Bun repos** (any tracked `bun.lock` or `bun.lockb`):
   - A sibling tracked `bunfig.toml` must set `[install] minimumReleaseAge` to an
-    integer `>= 1209600` (14 days in seconds). Entries in
+    integer `>= 604800` (7 days in seconds). Entries in
     `minimumReleaseAgeExcludes` emit CI notices.
 - **Go repos (`just check` convention)**:
   - Include `go fix -diff ./...` alongside `[ -z "$(gofmt -l .)" ]`, `go vet ./...`,
