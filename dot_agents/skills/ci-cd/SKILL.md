@@ -81,16 +81,15 @@ These are not negotiable. Rationale is in `references/decisions.md`.
    `resolve-release` decides and performs the release, `package-artifact` names
    and uploads one archive (`<name>-<version>-<target>.<ext>`, always `dist/`),
    `publish-release` owns the release body, `docker-build-push` owns the image
-   build, `common-configs` enforces shared Rust/Bun settings. A per-repo `with:`
+    build, and `Delnegend/stencil` enforces shared repository settings. A per-repo `with:`
    input needs a recorded reason; the second caller needing the same input means
    it belongs in the shared default instead. Same for scans (rule 4): one shared
    configuration, `exclude` is the only knob (and only skips security scans or
    `config-policy`).
 4. **Scans come from the shared bundle, never hand-rolled.** Call
    `.github/workflows/scan.yml@main  # nosemgrep` as a job. It runs security
-   scans (`gitleaks`, `actionlint`, `semgrep`, `trivy`, `osv`), `config-policy`
-   (`common-configs`), plus three mandatory checks (`emdash`, `facade` via
-   `common-facade`, and `docs-references`). Do not write `docker run` scan jobs
+   scans (`gitleaks`, `actionlint`, `semgrep`, `trivy`, `osv`) and `stencil`
+   checks for repository configuration, documentation, and em dashes. Do not write `docker run` scan jobs
    per project: they drift, and a shared gate keeps the fleet in agreement.
 5. **7-day cooldown, enforced by the package manager itself.** Never re-implement
    the age filter as a shell script; the tool's own gate also covers transitive
@@ -165,6 +164,6 @@ A repo qualifies only if all of these hold:
      `get` prints `X.Y.Z`; `set` rewrites the manifests, no commit, no tag.
 2. Branch protection: safety rails only: no force-push, no deletion, linear history, and no required status checks (the release gates on all of CI itself).
 3. Shared `scan.yml` policy compliance:
-   - **Rust repos** (`common-configs`): tracked root `clippy.toml` and `.cargo/config.toml`, strict `Cargo.toml` clippy lints, and standard `[profile.release]` (see `references/ecosystems.md`).
-   - **Bun repos** (`common-configs`): tracked `bunfig.toml` beside every `bun.lock`/`bun.lockb` with `[install] minimumReleaseAge >= 604800` (7 days).
-   - **All repos**: `README.yml` validated by `common-facade`, every `docs/**/*.md` file linked in `README.md`, and zero em dashes in tracked files.
+   - **Rust repos** (`stencil`): tracked root `clippy.toml` and `.cargo/config.toml`, strict `Cargo.toml` clippy lints, and standard `[profile.release]` (see `references/ecosystems.md`).
+   - **Bun repos** (`stencil`): tracked `bunfig.toml` beside every `bun.lock`/`bun.lockb` with `[install] minimumReleaseAge >= 604800` (7 days).
+   - **All repos**: `README.yml` validated by `stencil`, every `docs/**/*.md` file linked in `README.md`, and zero em dashes in tracked files.

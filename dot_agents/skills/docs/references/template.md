@@ -1,134 +1,45 @@
-# Project README Template (`common-facade`)
+# README source and generation
 
-All maintained repositories generate `README.md` and `LICENSE*` from `README.yml`
-using [`common-facade`](https://github.com/Delnegend/common-facade), validated in
-CI by `Delnegend/actions/.github/workflows/scan.yml`. Keep the generated
-`README.md` under 100 lines.
+For repositories using [`stencil`](https://github.com/Delnegend/stencil), `README.yml` is the source for `README.md` and `LICENSE*`. Inspect the repository's existing manifest and the current stencil schema before modifying it. Run `stencil sync`, then `stencil check`; do not hand-edit generated files. Preserve existing license terms and attribution. `stencil sync` can also change managed Rust and Bun settings, so inspect those changes and preserve unrelated work.
 
-## Primary Template: `README.yml`
+The generated README uses four sections: Quick Start, Highlights, Documentation, and License. Keep it short and focused on outcomes:
 
-````yaml
-$schema: "https://raw.githubusercontent.com/Delnegend/common-facade/main/README.schema.json"
+- **Tagline:** one plain sentence about what the project does and for whom.
+- **Quick Start:** at most three practical steps to install, use, and verify. State prerequisites and use commands that exist in this project.
+- **Highlights:** 3-5 meaningful user benefits, not an inventory of libraries.
+- **Documentation:** link the useful guides. The stencil manifest has `architecture`, `development`, and `deployment` slots; link additional `docs/**/*.md` files in descriptions or Quick Start so the generated README references them.
+- **Badges:** use stencil's CI, release, and license settings and `badgers.space` for custom badges. Only advertise workflows or releases that exist.
 
-name: <Project Name>
-repo: Delnegend/<repo>
-tagline: "<One clear sentence: what this project does and the outcome it provides. Plain words, no jargon.>"
+For a CLI with a Homebrew formula, prefer `brew install <owner>/tap/<formula>` on Linux and macOS. Otherwise use the project's actual recommended installation method, such as a latest-release asset or a source build. Libraries, containers, plugins, and dotfiles need their own appropriate Quick Start; never invent a Homebrew formula or runnable command.
 
+For a CLI without a formula, prefer a supported latest-release asset over a source build; avoid an install URL pinned to an old release. Do not invent a release asset or installation mechanism.
+
+## Starting a manifest
+
+Use the current schema and replace the illustrative values with verified project facts:
+
+```yaml
+$schema: "https://raw.githubusercontent.com/Delnegend/stencil/main/README.schema.json"
+name: Example
+repo: owner/example
+tagline: A short description of the project.
 badges:
   ci: true
-  release: true
+  release: false
   license: true
-  # Optional custom badges (use badgers.space with corner_radius=0):
-  # custom:
-  #   - label: Crates.io
-  #     image: https://badgers.space/crates/version/<crate>?corner_radius=0&color=ea7233
-  #     url: https://crates.io/crates/<crate>
-
 quick_start: |
-  ```bash
-  # 1. Install (Linux and macOS)
-  brew install Delnegend/tap/<formula>
-
-  # 2. Run
-  <project> ...
-````
-
-Verify with `<project> --version` (CLIs) or `curl --fail http://127.0.0.1:<port>/health` (services).
-
+  Use the project's verified install and run commands here.
 highlights:
-
-- "**<Outcome 1>**: <Plain-language benefit, e.g. Instant startup under 15ms with low memory footprint.>"
-- "**<Outcome 2>**: <Concrete capability, e.g. Zero configuration with sensible production defaults.>"
-- "**<Outcome 3>**: <Reliability or ease, e.g. Single static binary with no external runtime dependencies.>"
-
+  - A concrete user benefit.
 documentation:
-architecture: "<Component boundaries, data flows, and invariants.>"
-development: "<Prerequisites, build steps, `just check` gate, and test suite.>"
-deployment: "<Install via Homebrew tap, services, logs, upgrades, and [configuration](docs/configuration.md).>"
-
+  architecture: Component boundaries and design.
+  development: Prerequisites and checks.
+  deployment: Installation and operation.
 license:
-type: - MIT - APACHE-2.0
-holder: "Delnegend"
-
-````
-
-Generate and verify:
-
-```bash
-common-facade        # writes README.md and LICENSE* from README.yml
-common-facade check  # verifies zero drift (same check CI runs)
-````
-
-### Schema Notes
-
-- **Three required `documentation` slots**: `architecture` (`docs/architecture.md`),
-  `development` (`docs/development.md`), and `deployment` (`docs/deployment.md`).
-  Each slot accepts either a plain description string or an object
-  `{ title, path, description }` (useful for libraries linking `docs.rs` or
-  `docs/configuration.md`).
-- **Linking extra `docs/**/*.md` files**: `scan.yml`'s `docs-references` job
-  requires every Markdown file under `docs/` to appear in `README.md`. Link
-  extra guides (e.g. `docs/configuration.md`, `docs/cli.md`) inline inside the
-  slot descriptions or `quick_start`.
-- **License options**:
-  - Rust / Go projects default to dual `type: [MIT, APACHE-2.0]` (generates `LICENSE-MIT` and `LICENSE-APACHE`).
-  - Single-license repos set `type: [MIT]` (with optional `filename: "LICENSE"`).
-  - Internal/private repos set `type: false` (with optional `note:`).
-- **Badges**: `common-facade` renders `badgers.space` badges (`corner_radius=0`).
-  For non-default CI workflow files or branches, pass `ci: { workflow: "ci.yaml", branch: "main" }`.
-
----
-
-## Install Ladder
-
-The install step in `quick_start` follows this order; topmost available wins.
-Never skip a rung for the sake of variety:
-
-1. **Homebrew tap**: `brew install Delnegend/tap/<formula>`. The primary method
-   on Linux and macOS whenever a formula exists.
-2. **Latest-release asset**: resolve the asset from the latest release at
-   install time (API lookup by filename suffix). Never pin a version in the
-   command; a pinned URL rots on the next release.
-3. **Source build**: `cargo install`, `go install`, `go build` from a checkout.
-   Last resort only, and say so in one clause.
-
----
-
-## Customization Guidelines
-
-- **CLI tools:** `quick_start` is `brew install Delnegend/tap/<formula>` (or the install ladder fallback), primary command, and `--version` verify.
-- **Libraries / SDKs:** `quick_start` shows `cargo add` / `import` plus a minimal runnable example. Set `badges.release: false` if releases are via crates.io with a `custom` `badgers.space/crates/version/...` badge, and override `documentation.architecture` to point to `docs.rs`.
-- **Containers / Services:** `quick_start` downloads `compose.yml` (and `.env.example` if needed), runs `docker compose up -d` or `podman compose up -d`, and verifies health/logs.
-- **Dotfiles / Non-facade repos:** For repos that do not use `common-facade` (e.g. `dotfiles`, `homebrew-tap`, `Delnegend/actions`), author `README.md` directly using the same 4-section layout (`Quick Start`, `Highlights`, `Documentation`, `License`) and `badgers.space` badges:
-
-```markdown
-<div align="center">
-
-# <project-name>
-
-**<One clear sentence: what this project does and the outcome it provides.>**
-
-[![CI](https://badgers.space/github/checks/<owner>/<repo>/main?corner_radius=0&label=build)](https://github.com/<owner>/<repo>/actions)
-[![Release](https://badgers.space/github/release/<owner>/<repo>?corner_radius=0&color=ea7233)](https://github.com/<owner>/<repo>/releases)
-[![License](https://badgers.space/badge/license/MIT/007ec6?corner_radius=0)](LICENSE)
-
-</div>
-
----
-
-## Quick Start
-
-...
-
-## Highlights
-
-...
-
-## Documentation
-
-...
-
-## License
-
-...
+  type: [MIT]
+  holder: Example holder
 ```
+
+Documentation slots accept descriptions or objects with `title`, `path`, and `description`. Set `license.type` to the project's existing license list (for example `[MIT]` or `[MIT, APACHE-2.0]`) or `false` for an unlicensed project. CI badges can specify a workflow and branch; enable badges only for existing services. Check the current schema before using optional fields.
+
+Some repositories, including dotfiles, `homebrew-tap`, and `Delnegend/actions`, use hand-authored READMEs. Preserve that choice unless asked to change it; use the same concise principles without adding a generator or unnecessary sections.

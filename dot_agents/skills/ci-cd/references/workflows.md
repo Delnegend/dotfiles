@@ -147,20 +147,15 @@ jobs:
       contents: read
 ```
 
-The shared `scan.yml` workflow runs 9 parallel jobs rather than inline `docker run`
+The shared `scan.yml` workflow runs security and repository checks rather than inline `docker run`
 commands:
 
 - **Security scans** (`gitleaks`, `actionlint`, `semgrep`, `trivy`, `osv`): Trivy
   always runs the full `vuln,misconfig,secret` set; a root `osv-scanner.toml` is
   picked up automatically as the OSV quarantine, and repos without a lockfile skip
   OSV with a notice.
-- **Configuration policy** (`config-policy` via `common-configs`): enforces shared
-  Rust (`clippy.toml`, `.cargo/config.toml`, `Cargo.toml` lints and release profile)
-  and Bun (`bunfig.toml` 7-day cooldown beside every lockfile) settings.
-- **Mandatory repo checks** (`emdash`, `facade` via `common-facade`,
-  `docs-references`): fail CI on any em dash in tracked files, any drift between
-  `README.yml` and generated `README.md`/`LICENSE*`, or any `docs/**/*.md` file
-  missing a link in `README.md`.
+- **Repository standards** (`stencil`): checks Rust and Bun configuration,
+  em dashes, generated README and license drift, and links to `docs/**/*.md`.
 
 The only opt-out input is `exclude` (space-separated, e.g. `exclude: osv` or
 `exclude: config-policy`), which applies only to the security scans and

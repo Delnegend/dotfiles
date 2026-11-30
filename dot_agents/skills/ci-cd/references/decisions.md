@@ -40,8 +40,8 @@ agreed choices and any deviations in the PR description or conversation.
 6. **CI gate**: one `just check` gate, no build matrix, plus the shared
    [scan workflow](https://github.com/Delnegend/actions) called as a job
    (`@main  # nosemgrep`): security scans (Gitleaks, actionlint, Semgrep, Trivy,
-   OSV-Scanner), `config-policy` (`common-configs` for Rust/Bun), and mandatory
-   `emdash`, `facade` (`common-facade`), and `docs-references` checks. Take the
+   OSV-Scanner), `config-policy` for Rust/Bun, and mandatory
+   `emdash`, `facade`, and `docs-references` checks via `stencil`. Take the
    scans from there rather than writing `docker run` jobs per project: they
    drift, and a shared gate keeps the fleet in agreement. _Default:_ add only
    the runtimes/services the check needs.
@@ -83,7 +83,7 @@ per-application choice, not a permanent property.
 When feature work freezes and an unattended Sunday tag would no longer surprise
 anyone, flip the project to **maintenance mode** by adding the `on.schedule`
 weekly cron (`0 0 * * 0`) to `release.yml`. Do not add a `## Roadmap` section to
-root `README.md` (`common-facade`'s schema does not support extra root sections).
+root `README.md` (`stencil`'s schema does not support extra root sections).
 
 ## Why the hard rules exist
 

@@ -43,7 +43,7 @@ considered whether all these validation rules are needed at this stage?"
 
 ## Scoring
 
-End with the only metric that matters: `net: -<N> lines possible.`
+Give an estimated line reduction only when the proposed change supports it; do not invent a number.
 
 If there is nothing to cut, say `Lean already. Ship.` and stop.
 

@@ -10,8 +10,7 @@ description: >
 
 # Ponytail Gain
 
-Display this scoreboard when invoked. One-shot: do NOT change mode, write flag
-files, or persist anything.
+Display the scoreboard only after verifying its source and figures. If the benchmark source is unavailable, say the figures are unverified rather than presenting them as current facts. One-shot: do not change mode, write flag files, or persist anything.
 
 The figures are the published benchmark medians (5 everyday tasks: email
 validator, debounce, CSV sum, countdown timer, rate limiter; three models:

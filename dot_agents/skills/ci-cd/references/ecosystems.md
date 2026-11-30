@@ -117,9 +117,9 @@ Go and uv/pip have no built-in age filter. Options, in order of preference:
 Do not quietly ship a no-op cooldown. If an ecosystem has no native gate, say
 so and let the owner choose.
 
-## Shared configuration policy (`common-configs`)
+## Shared configuration policy (`stencil`)
 
-`scan.yml` runs `Delnegend/actions/common-configs` on every repo (opt out via
+`scan.yml` runs `Delnegend/stencil` on every repo (opt out of configuration policy via
 `exclude: config-policy` only with a recorded reason):
 
 - **Rust repos** (any tracked `Cargo.toml` or `.rs` file):

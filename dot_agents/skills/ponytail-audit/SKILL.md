@@ -31,7 +31,7 @@ thing, dead flags and config, hand-rolled stdlib.
 ## Output
 
 One line per finding, ranked: `<tag> <what to cut>. <replacement>. [path]`.
-End with `net: -<N> lines, -<M> deps possible.` Nothing to cut: `Lean already. Ship.`
+End with estimated savings only when supported by inspected code; otherwise omit the numbers. Nothing to cut: `Lean already. Ship.`
 
 ## Boundaries
 
