@@ -6,7 +6,7 @@ follow the host (see `hosts.md`); the substance does not change.
 ## A. Dependency upgrade job (`deps.yml`)
 
 Runs daily via the shared `reusable-deps-update.yml` workflow behind the 7-day
-publish quarantine (without downgrading locked Cargo crates). Changes are pushed to `deps/automatic`, verified by
+publish quarantine (without downgrading locked Cargo crates or Bun packages). Changes are pushed to `deps/automatic`, verified by
 dispatching `ci.yml` via `workflow_dispatch` (which bypasses GitHub's permanent
 approval gate on `GITHUB_TOKEN`-created pull requests), and fast-forwarded onto
 `main` once CI passes. A PR is opened only when CI fails. Toolchains are opt-in

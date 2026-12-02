@@ -44,6 +44,23 @@ The gate filters direct **and transitive** dependencies. When it blocks a
 version, Bun runs a stability check and may prefer an older, more mature
 version.
 
+Force a critical security fix through on demand without editing `bunfig.toml`:
+
+```bash
+bun update <pkg> --minimum-release-age-excludes=<pkg>@<version>
+```
+
+The CLI flag accepts exact `<pkg>@<version>` entries (so newer unquarantined
+versions of `<pkg>` stay blocked) and replaces `bunfig.toml`'s list for that
+command (include any existing `bunfig.toml` excludes if needed). For a
+transitive dependency, pin the fixed version in `package.json` `overrides` and
+run `bun install --minimum-release-age-excludes=<pkg>@<version>`.
+
+`Delnegend/actions/bun-cooldown` (with `update: "true"`, used by
+`reusable-deps-update.yml`) restores any already-locked registry package whose
+version `bun update` rolls backward, so manually fast-tracked security fixes
+stay locked while the cooldown elapses.
+
 ## Cargo
 
 Supported in stable **Cargo >= 1.100** (no `-Z`, no nightly toolchain). Two keys, and **both matter**:
