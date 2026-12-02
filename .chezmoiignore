@@ -63,3 +63,8 @@ scripts/**
 .bashrc_custom
 .tmux.conf
 {{- end }}
+
+# Windows PowerShell profile is Windows-only.
+{{- if ne .chezmoi.os "windows" }}
+Documents/**
+{{- end }}
