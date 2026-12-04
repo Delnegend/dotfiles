@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Pixel-perfect sync for Zed themes from microsoft/vscode:
-  - cfg-app/zed/themes/vscode_dark_modern.jsonc  <- theme-defaults/dark_modern.json
-  - cfg-app/zed/themes/vscode_dark_2026.jsonc   <- theme-defaults/2026-dark.json
+Sync Zed themes from microsoft/vscode:
+  - dot_config/zed/themes/vscode_dark_modern.json <- theme-defaults/dark_modern.json
+  - dot_config/zed/themes/vscode_dark_2026.json  <- theme-defaults/2026-dark.json
     (2026-dark includes dark_modern -> dark_plus -> dark_vs)
 
 Usage:
@@ -15,17 +15,11 @@ and semantic naming. Zed-only keys (accents, players, scrollbar thumb, etc.) are
 """
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
 
-try:
-    import json5
-except ImportError:
-    print("Installing json5...", file=sys.stderr)
-    import subprocess
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "json5", "--quiet"])
-    import json5
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VS_BASE = "https://raw.githubusercontent.com/microsoft/vscode/main/extensions/theme-defaults/themes"
@@ -169,13 +163,13 @@ SYNTAX_MAP_2026 = {
 
 THEMES = [
     {
-        "path": REPO_ROOT / "cfg-app" / "zed" / "themes" / "vscode_dark_modern.jsonc",
+        "path": REPO_ROOT / "dot_config" / "zed" / "themes" / "vscode_dark_modern.json",
         "name": "VSCode Dark Modern",
         "flat_chain": ["dark_vs.json", "dark_plus.json", "dark_modern.json"],
         "syntax_map": SYNTAX_MAP_MODERN,
     },
     {
-        "path": REPO_ROOT / "cfg-app" / "zed" / "themes" / "vscode_dark_2026.jsonc",
+        "path": REPO_ROOT / "dot_config" / "zed" / "themes" / "vscode_dark_2026.json",
         "name": "VSCode Dark 2026",
         "flat_chain": ["dark_vs.json", "dark_plus.json", "dark_modern.json", "2026-dark.json"],
         "syntax_map": SYNTAX_MAP_2026,
@@ -184,33 +178,29 @@ THEMES = [
 
 
 def fetch_vscode(chain):
-    def fetch(p):
-        url = f"{VS_BASE}/{p}"
-        data = urllib.request.urlopen(url).read().decode("utf-8")
-        return json5.loads(data)
     flat = {}
-    raws = {}
     for name in chain:
-        j = fetch(name)
-        raws[name] = j
-        if "colors" in j:
-            flat.update(j["colors"])
-    # return flat and the last raw that has tokenColors
-    return flat, raws[chain[-1]], raws
+        url = f"{VS_BASE}/{name}"
+        with urllib.request.urlopen(url) as response:
+            data = response.read().decode("utf-8")
+        # VS Code theme files allow comments and trailing commas; preserve strings.
+        data = re.sub(r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*[\s\S]*?\*/',
+                      lambda m: m.group() if m.group().startswith('"') else ' ', data)
+        data = re.sub(r'"(?:\\.|[^"\\])*"|,(?=\s*[}\]])',
+                      lambda m: m.group() if m.group().startswith('"') else '', data)
+        flat.update(json.loads(data).get("colors", {}))
+    return flat
 
 
 def sync_one(cfg, do_write=False):
-    flat, last_raw, all_raw = fetch_vscode(cfg["flat_chain"])
+    flat = fetch_vscode(cfg["flat_chain"])
     print(f"\n[{cfg['name']}] Fetched flat colors: {len(flat)} keys (chain {cfg['flat_chain']})")
     modern = {k: v for k, v in flat.items() if "modern" in k.lower()}
     if modern:
         print(f"  Modern keys: {modern}")
 
     with open(cfg["path"], encoding="utf-8") as f:
-        try:
-            zed = json.load(f)
-        except:
-            zed = json5.load(open(cfg["path"], encoding="utf-8"))
+        zed = json.load(f)
     style = zed["themes"][0]["style"]
     syntax = style.get("syntax", {})
     drift = []

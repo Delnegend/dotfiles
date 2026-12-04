@@ -12,7 +12,6 @@ AGENTS.md
 LICENSE
 .gitignore
 .prettierignore
-sync-zed-vscode-theme.py
 docs/**
 package.json
 bun.lock
